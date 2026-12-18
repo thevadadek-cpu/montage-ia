@@ -133,8 +133,10 @@ if (-not $env:SKIP_KEYS) {
 }
 
 Write-Host ""
-Write-Host "Terminé. Ferme PowerShell, ouvre-en un nouveau, puis tape :" -ForegroundColor Green
+Write-Host "Terminé. Tu peux fermer cette fenêtre." -ForegroundColor Green
 Write-Host ""
-Write-Host "   cc"
+Write-Host "Ensuite : quitte complètement l'appli Claude (clic droit sur son icône dans la barre des tâches, Fermer la fenêtre), rouvre-la,"
+Write-Host "onglet Code, Nouvelle session sur le dossier Montage-IA, et colle le message de vérification du cours."
+Write-Host "(Si tu préfères PowerShell : ouvre-en un nouveau et tape cc)"
 Write-Host ""
 }

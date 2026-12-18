@@ -406,4 +406,4 @@ cle() { # cle <NOM> <libellé>
 cle ELEVENLABS_API_KEY "ElevenLabs (elevenlabs.io → Developers → API Keys)"
 cle GROQ_API_KEY "Groq (console.groq.com → API Keys, optionnel)"
 
-printf "\n\033[1;32mTerminé.\033[0m Ferme ce Terminal, ouvre-en un nouveau, puis tape :\n\n   cc\n\n"
+printf "\n\033[1;32mTerminé.\033[0m Tu peux fermer cette fenêtre.\n\nEnsuite : quitte complètement l'appli Claude (Cmd + Q), rouvre-la,\nonglet Code, Nouvelle session sur le dossier Montage-IA, et colle le message de vérification du cours.\n(Si tu préfères le Terminal : ouvre-en un nouveau et tape cc)\n\n"
