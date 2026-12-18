@@ -1,0 +1,140 @@
+# Kit Montage IA de Thévada Dek : installation complète sur Windows 10 / 11
+# À lancer dans PowerShell :
+#   irm https://raw.githubusercontent.com/thevadadek-cpu/montage-ia/main/install.ps1 | iex
+# Relançable sans risque : ce qui est déjà installé est gardé, tes fichiers ne sont jamais écrasés.
+# Les fichiers du kit (CLAUDE.md, ETAPES.md, ERREURS.md, styles) sont lus dans install.sh : une seule source pour Mac et Windows.
+
+& {
+$ErrorActionPreference = "Stop"
+$H   = $env:USERPROFILE
+$KIT = Join-Path $H "Montage-IA"
+$RAW = "https://raw.githubusercontent.com/thevadadek-cpu/montage-ia/main"
+$utf8 = New-Object System.Text.UTF8Encoding $false
+
+function Ok($m)    { Write-Host "OK  $m" -ForegroundColor Green }
+function Etape($m) { Write-Host ""; Write-Host "== $m ==" -ForegroundColor Cyan }
+function Refresh-Path {
+  $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+}
+function Add-UserPath($p) {
+  $u = [Environment]::GetEnvironmentVariable("Path", "User"); if (-not $u) { $u = "" }
+  if ($u -notlike "*$p*") { [Environment]::SetEnvironmentVariable("Path", (($u.TrimEnd(';') + ";" + $p).TrimStart(';')), "User") }
+  if ($env:Path -notlike "*$p*") { $env:Path = $env:Path + ";" + $p }
+}
+function Find-Python {
+  foreach ($c in @("$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:ProgramFiles\Python312\python.exe")) {
+    if (Test-Path $c) { return $c }
+  }
+  $g = Get-Command python -ErrorAction SilentlyContinue
+  if ($g -and $g.Source -notlike "*WindowsApps*") { return $g.Source }
+  return $null
+}
+
+try { Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force -ErrorAction Stop } catch { }
+
+if (-not $env:SKIP_INSTALL) {
+  Etape "1/5 Outils vidéo (ffmpeg complet, yt-dlp, Python, Node, Git)"
+  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    throw "winget est introuvable. Ouvre le Microsoft Store, mets à jour « Programme d'installation d'application » (App Installer), puis relance ce bloc."
+  }
+  foreach ($id in @("Gyan.FFmpeg", "yt-dlp.yt-dlp", "Python.Python.3.12", "OpenJS.NodeJS.LTS", "Git.Git")) {
+    Write-Host "  installation de $id ..."
+    winget install -e --id $id --silent --accept-source-agreements --accept-package-agreements | Out-Null
+  }
+  Refresh-Path
+  Add-UserPath "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+  $py = Find-Python
+  if ($py) { Add-UserPath (Split-Path $py); Add-UserPath (Join-Path (Split-Path $py) "Scripts") }
+  foreach ($t in @("ffmpeg", "yt-dlp", "node", "git")) {
+    if (Get-Command $t -ErrorAction SilentlyContinue) { Ok $t } else { Write-Host "  $t pas encore visible : il le sera après redémarrage de PowerShell." -ForegroundColor Yellow }
+  }
+
+  Etape "2/5 Claude Code"
+  if (-not (Get-Command claude -ErrorAction SilentlyContinue) -and -not (Test-Path "$H\.local\bin\claude.exe")) {
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"
+  }
+  Add-UserPath "$H\.local\bin"
+  Ok "Claude Code"
+}
+
+Etape "3/5 Dossier de travail Montage-IA"
+foreach ($d in @("moteur", "styles\references", "musiques", "sfx", "projets")) {
+  New-Item -ItemType Directory -Force (Join-Path $KIT $d) | Out-Null
+}
+$wc = New-Object System.Net.WebClient
+$wc.Encoding = [System.Text.Encoding]::UTF8
+$sh = $wc.DownloadString("$RAW/install.sh")
+$blocs = [regex]::Matches($sh, "(?s)ecrire ""\`$KIT/([^""]+)"" <<'KIT_FILE_END'\r?\n(.*?)\r?\nKIT_FILE_END")
+if ($blocs.Count -lt 5) { throw "Les fichiers du kit n'ont pas pu être lus (connexion ?). Relance ce bloc." }
+foreach ($b in $blocs) {
+  $f = Join-Path $KIT ($b.Groups[1].Value -replace "/", "\")
+  if (Test-Path $f) { Write-Host "  (gardé, déjà présent) $f" }
+  else { [System.IO.File]::WriteAllText($f, $b.Groups[2].Value + "`n", $utf8); Write-Host "  créé $f" }
+}
+$claudeMd = Join-Path $KIT "CLAUDE.md"
+$win = @'
+
+## Sur Windows (cet ordinateur)
+Ces règles remplacent celles du dessus quand elles parlent du Mac.
+- Le Terminal = PowerShell. Écris les commandes en syntaxe PowerShell ou passe par Git Bash, jamais de commande propre au Mac (brew, open, osascript).
+- Python : toujours .venv\Scripts\python.exe (jamais python3).
+- ffmpeg : version complète (Gyan.FFmpeg). Export H.264 : à la place de h264_videotoolbox, prends l'encodeur matériel disponible (h264_nvenc pour une carte NVIDIA, h264_qsv pour Intel, h264_amf pour AMD) après l'avoir vérifié avec `ffmpeg -hide_banner -encoders` et un test de 2 s. À défaut : libx264, preset medium, crf 18.
+- Polices : Helvetica Neue et Didot n'existent pas sur Windows. Prends les plus proches sur Google Fonts (Inter pour Helvetica Neue, Bodoni Moda pour Didot, Montserrat existe), télécharge-les dans moteur/fonts/ et donne ce dossier à ffmpeg (fontsdir) pour les sous-titres ASS.
+- Chemins dans les filtres ffmpeg (subtitles, ass) : des / et le « : » du lecteur échappé (C\:/Users/...).
+- Rendus en parallèle : 3 maximum, 2 si l'ordinateur a 8 Go de mémoire.
+- Google Drive : le dossier Drive est le lecteur G: de Google Drive pour ordinateur (dans l'Explorateur de fichiers, pas le Finder).
+- Instagram avec yt-dlp : sur Windows, --cookies-from-browser chrome échoue souvent (Chrome protège ses cookies). Essaie --cookies-from-browser firefox ou edge, sinon demande-moi d'exporter un fichier cookies.txt.
+- Ouvrir une vidéo ou la page de revue : Start-Process "<fichier>".
+- Les clés ELEVENLABS_API_KEY et GROQ_API_KEY sont des variables d'environnement de l'utilisateur Windows.
+'@
+$cur = [System.IO.File]::ReadAllText($claudeMd, $utf8)
+if ($cur -notlike "*## Sur Windows*") { [System.IO.File]::WriteAllText($claudeMd, $cur + $win, $utf8); Write-Host "  règles Windows ajoutées à CLAUDE.md" }
+
+if (-not $env:SKIP_INSTALL) {
+  $py = Find-Python
+  if (-not (Test-Path "$KIT\.venv\Scripts\python.exe")) {
+    if ($py) { & $py -m venv "$KIT\.venv" }
+    elseif (Get-Command py -ErrorAction SilentlyContinue) { & py -3 -m venv "$KIT\.venv" }
+    else { throw "Python est introuvable. Ferme PowerShell, rouvre-le et relance ce bloc." }
+  }
+  & "$KIT\.venv\Scripts\python.exe" -m pip install -q --upgrade pip 2>$null | Out-Null
+  & "$KIT\.venv\Scripts\python.exe" -m pip install -q numpy pillow opencv-python requests
+}
+Ok "Dossier prêt : $KIT"
+
+Etape "4/5 Raccourci cc et skills de méthode"
+# Raccourci : taper cc dans PowerShell ouvre Claude dans le dossier de montage, sans demandes d'autorisation
+if (-not (Test-Path $PROFILE)) { New-Item -ItemType File -Force $PROFILE | Out-Null }
+if (-not (Select-String -Path $PROFILE -Pattern "function cc" -Quiet)) {
+  Add-Content $PROFILE 'function cc { Set-Location "$env:USERPROFILE\Montage-IA"; claude --dangerously-skip-permissions @args }'
+}
+Ok "Raccourci cc créé"
+if (-not $env:SKIP_INSTALL) {
+  $cl = Get-Command claude -ErrorAction SilentlyContinue
+  $CL = if ($cl) { $cl.Source } else { "$H\.local\bin\claude.exe" }
+  if (Test-Path $CL) {
+    & $CL plugin marketplace add yousseni08-hue/kit-montage-ia-savoire 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { & $CL plugin marketplace update savoire 2>&1 | Out-Null }
+    & $CL plugin install montage-savoire@savoire 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { & $CL plugin update montage-savoire@savoire 2>&1 | Out-Null }
+    if ($LASTEXITCODE -eq 0) { Ok "Skills de méthode et de style installés" }
+    else { Write-Host "  Skills de méthode et de style : à installer dans Claude avec /plugin install montage-savoire --marketplace yousseni08-hue/kit-montage-ia-savoire" -ForegroundColor Yellow }
+  }
+}
+
+if (-not $env:SKIP_KEYS) {
+  Etape "5/5 Clés API (tape Entrée pour passer, tu pourras relancer plus tard)"
+  foreach ($k in @(@("ELEVENLABS_API_KEY", "ElevenLabs (elevenlabs.io > Developers > API Keys)"), @("GROQ_API_KEY", "Groq (console.groq.com > API Keys, optionnel)"))) {
+    if ([Environment]::GetEnvironmentVariable($k[0], "User")) { Ok "$($k[0]) déjà enregistrée"; continue }
+    $s = Read-Host "Colle ta clé $($k[1]) puis Entrée" -AsSecureString
+    $v = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+    if ($v) { [Environment]::SetEnvironmentVariable($k[0], $v, "User"); Ok "$($k[0]) enregistrée" } else { Write-Host "  passée" }
+  }
+}
+
+Write-Host ""
+Write-Host "Terminé. Ferme PowerShell, ouvre-en un nouveau, puis tape :" -ForegroundColor Green
+Write-Host ""
+Write-Host "   cc"
+Write-Host ""
+}

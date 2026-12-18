@@ -1,6 +1,6 @@
 # Montage IA — Thévada Dek
 
-Le kit de montage IA de Thévada Dek : un installateur pour Mac, les règles de montage, la méthode, les étapes d'un lot et la bibliothèque d'erreurs.
+Le kit de montage IA de Thévada Dek : un installateur pour Mac et pour Windows, les règles de montage, la méthode, les étapes d'un lot et la bibliothèque d'erreurs.
 
 ## Installer
 
@@ -8,11 +8,14 @@ Le kit de montage IA de Thévada Dek : un installateur pour Mac, les règles de 
 2. Colle le contenu de [GUIDE-CLAUDE.md](GUIDE-CLAUDE.md).
 3. Claude te guide étape par étape, en commençant par installer Claude Code dans ton Terminal (la priorité). Si quelque chose bloque, envoie-lui une capture d’écran.
 
-L'installateur (`install.sh`) installe les outils vidéo, Claude Code, crée le dossier `~/Montage-IA` et le raccourci `cc`. Il se relance sans risque : rien n'est écrasé.
+L'installateur installe les outils vidéo, Claude Code, crée le dossier `Montage-IA` et le raccourci `cc`. Il se relance sans risque : rien n'est écrasé.
+
+- Sur Mac, dans le Terminal : `curl -fsSL https://raw.githubusercontent.com/thevadadek-cpu/montage-ia/main/install.sh -o ~/Downloads/install.sh && bash ~/Downloads/install.sh`
+- Sur Windows 10 / 11, dans PowerShell : `irm https://raw.githubusercontent.com/thevadadek-cpu/montage-ia/main/install.ps1 | iex`
 
 ## Monter
 
-Ouvre le Terminal, tape `cc`, puis parle-lui normalement, comme à un monteur. Aucun code à retenir : à la fin de chaque étape, Claude te propose la suivante, tu réponds « oui ».
+Ouvre le Terminal (PowerShell sur Windows), tape `cc`, puis parle-lui normalement, comme à un monteur. Aucun code à retenir : à la fin de chaque étape, Claude te propose la suivante, tu réponds « oui ».
 
 | Tu lui dis par exemple | Claude fait |
 |---|---|
