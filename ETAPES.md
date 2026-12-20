@@ -15,7 +15,8 @@ Il doit savoir :
 - gérer deux personnes (celle qui parle à l'écran, ou écran partagé) ;
 - poser le hook, les sous-titres (fichier ASS), les noms à l'écran, les bips, les bruitages, la musique en boucle ;
 - normaliser la voix à -15 LUFS et finir chaque chaîne audio par asetpts=N/SR/TB ;
-- exporter en H.264 matériel (h264_videotoolbox).
+- exporter en H.264 matériel : h264_videotoolbox sur Mac ; sur Windows h264_nvenc (NVIDIA), h264_qsv (Intel) ou h264_amf (AMD), choisi après `ffmpeg -hide_banner -encoders` et un test de 2 s ; à défaut libx264 preset medium crf 18 ;
+- marcher pareil sur Mac et sur Windows : chemins construits avec pathlib, polices lues dans moteur/fonts/ (fontsdir), aucune commande propre à un seul système.
 Trois modes : DRY (texte final mot à mot + horaires, sans rendu), PIECES (planche des plans des 2 premières secondes, sans rendu), et rendu. Garde en cache ce qui n'a pas changé.
 Si la fiche de style contient beaucoup de motion design, ajoute Remotion au moteur pour les habillages animés.
 Teste-le sur 30 s d'un de mes rushes et montre-moi le résultat.
@@ -23,11 +24,11 @@ Teste-le sur 30 s d'un de mes rushes et montre-moi le résultat.
 ## Copier un style à partir de liens
 Il peut dire : « copie le style de ces reels : <liens> », « je veux ce montage-là ».
 Je veux reproduire le style de montage de ces vidéos (pas leur contenu) : <liens>. Nom du style : <nom>.
-1. Télécharge chaque vidéo avec yt-dlp dans styles/references/<nom>/ (Instagram bloque : ajoute --cookies-from-browser chrome).
+1. Télécharge chaque vidéo avec yt-dlp dans styles/references/<nom>/ (Instagram bloque : ajoute --cookies-from-browser chrome sur Mac ; sur Windows firefox ou edge, sinon demande-moi d'exporter un fichier cookies.txt).
 2. Extrais des images : une toutes les 0,5 s sur les 5 premières secondes, puis une par seconde, plus une à chaque changement de plan. Fais des planches de 12 images et regarde-les toutes.
 3. Transcris le son avec ElevenLabs Scribe pour voir comment les sous-titres suivent la voix.
 4. Mesure : durée de chaque plan, blancs entre les phrases, volume de la musique dans les pauses par rapport à la voix, couleurs exactes (hex) des textes et encarts, position des textes en pixels sur une image 1080x1920.
-5. Pour chaque police, donne la plus proche disponible sur Mac ou Google Fonts.
+5. Pour chaque police, donne la plus proche disponible sur Google Fonts (gratuite, identique sur Mac et Windows) et télécharge-la dans moteur/fonts/.
 6. Écris la fiche dans styles/<nom>.md avec le modèle styles/_modele-fiche.md : chaque réglage chiffré, avec la référence et le moment exact où tu l'as vu.
 7. Sépare ce qui revient sur toutes les références (le style) de ce qui n'apparaît qu'une fois (à me faire trancher).
 8. Montre-moi une image de chaque élément (hook, sous-titres, nom à l'écran) recréé à côté de l'original, avant tout montage.
@@ -73,7 +74,7 @@ Refais UNIQUEMENT ces clips, en nouvelle version (-v2). Vérifie si le même dé
 
 ## Le Drive
 Il peut dire : « mets-les sur le Drive ».
-Copie les reels validés de releases/ dans mon Google Drive (dossier monté dans le Finder) : Reels/<Personne>/<AAAA>/<MM - Mois>/S<n> (<lundi> - <dimanche>)/<source>/.
+Copie les reels validés de releases/ dans mon Google Drive (le dossier Google Drive du Finder sur Mac, le lecteur G: de l'Explorateur sur Windows) : Reels/<Personne>/<AAAA>/<MM - Mois>/S<n> (<lundi> - <dimanche>)/<source>/.
 Attends la fin de la synchronisation, puis vérifie avec le connecteur Google Drive que chaque fichier est en ligne et fait la bonne taille. Partage le dossier en lecture par lien et enregistre le lien de chaque fichier dans _projet/drive-links.json.
 
 ## Les descriptions

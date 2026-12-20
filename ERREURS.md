@@ -69,7 +69,7 @@ La durée est un choix, pas une règle universelle : ici on vise 30 s minimum, m
 
 ## Son
 - Isolation de voix « pour faire propre » : elle étouffe les mots et crée des fautes de transcription. Son naturel, juste normalisé.
-- Blanc de 1 à 3 s au début du reel une fois sur Instagram (invisible sur le Mac) : finir chaque chaîne audio ffmpeg par asetpts=N/SR/TB et vérifier les horaires du son.
+- Blanc de 1 à 3 s au début du reel une fois sur Instagram (invisible sur l'ordinateur) : finir chaque chaîne audio ffmpeg par asetpts=N/SR/TB et vérifier les horaires du son.
 - Un bip qui laisse passer un mot court : couper le son du mot ET poser le bip.
 
 ## Bruitages (SFX)

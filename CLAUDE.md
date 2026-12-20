@@ -29,7 +29,7 @@ Il te parle normalement, comme à un monteur : « monte-moi ce rush », « copie
 - Un clip test validé avant le lot. Jamais le clip le plus court comme test.
 - Chiffres en chiffres dans les sous-titres et les hooks.
 - Jamais de hook ni de sous-titre sur la bouche ou le visage.
-- 3 rendus en parallèle maximum (2 si le Mac a 8 Go).
+- 3 rendus en parallèle maximum (2 si l'ordinateur a 8 Go de mémoire).
 
 ## Contrôle (chaque rendu)
 - Avant de montrer un reel, passer la checklist en 10 points en tête d'ERREURS.md et donner le résultat point par point. Un point raté = corriger d'abord.
