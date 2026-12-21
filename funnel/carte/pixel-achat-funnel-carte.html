@@ -1,0 +1,25 @@
+<!-- Événements Achat (Purchase) du tunnel « Studio IA · 197 € · Carte ».
+     À coller dans : Tunnel > Paramètres > Code de suivi > Body, SOUS le pixel + bandeau cookies.
+     /studio-ia-installation = page vue juste après le paiement du Studio (197 €)
+     /studio-ia-merci-pack   = page vue juste après le paiement du Pack (99 €)
+     Une seule fois par client et par produit. Rien n'est envoyé si les cookies sont refusés. -->
+<script>
+(function(){
+  var path = location.pathname.replace(/\/+$/,'');
+  var ev = {
+    '/studio-ia-installation': {flag:'pp-purchase-carte-studio197', name:'Studio IA - 6 assistants (carte)', value:197},
+    '/studio-ia-merci-pack':   {flag:'pp-purchase-carte-pack99',   name:'Studio IA - Pack 3 assistants (carte)', value:99}
+  }[path];
+  if (!ev) return;
+  try { if (localStorage.getItem(ev.flag)) return; } catch(e){}
+  var tries = 0;
+  var t = setInterval(function(){
+    tries++;
+    if (window.fbq && window.fbq.version) {
+      clearInterval(t);
+      window.fbq('track', 'Purchase', {content_name: ev.name, value: ev.value, currency: 'EUR'});
+      try { localStorage.setItem(ev.flag, '1'); } catch(e){}
+    } else if (tries > 60) { clearInterval(t); }
+  }, 500);
+})();
+</script>
